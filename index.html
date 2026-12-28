@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KORA — Curated Everyday Goods</title>
+  <meta
+    name="description"
+    content="Minimalist editorial boutique for everyday apparel, accessories, botanical beauty, and thoughtful lifestyle objects. Priced in INR."
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#catalog" class="skip-link">Skip to collection</a>
+
+  <!-- Announcement Bar -->
+  <div class="announcement-bar" role="region" aria-label="Store announcement">
+    <p>
+      Complimentary shipping across India above <strong>₹999</strong>
+      <span class="dot" aria-hidden="true">·</span>
+      Use code <strong>SAVE10</strong> for 10% off your order
+    </p>
+  </div>
+
+  <!-- Sticky Top Navbar -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <!-- Brand -->
+      <a href="#top" class="brand" aria-label="KORA Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="12" stroke="currentColor" stroke-width="1.5" />
+            <circle cx="14" cy="14" r="4.5" fill="currentColor" />
+            <line x1="14" y1="2" x2="14" y2="7" stroke="currentColor" stroke-width="1.5" />
+          </svg>
+        </span>
+        <span class="brand-name">KORA</span>
+      </a>
+
+      <!-- Desktop Category Pills -->
+      <nav class="nav-categories" id="navCategories" aria-label="Product categories">
+        <!-- Populated by app.js -->
+      </nav>
+
+      <!-- Header Right Controls -->
+      <div class="header-actions">
+        <!-- Live Search -->
+        <div class="search-wrap" role="search">
+          <label for="navSearchInput" class="sr-only">Search products</label>
+          <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+            <circle cx="9" cy="9" r="6" stroke="currentColor" stroke-width="1.6" />
+            <path d="M13.5 13.5L17 17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <input
+            type="search"
+            id="navSearchInput"
+            class="search-input"
+            placeholder="Search linen, serum…"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            id="searchClearBtn"
+            class="search-clear"
+            aria-label="Clear search"
+            hidden
+          >
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button
+          type="button"
+          id="themeToggleBtn"
+          class="icon-btn"
+          aria-label="Switch to dark mode"
+          aria-pressed="false"
+          title="Toggle theme"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
+            <path
+              d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6" />
+            <path
+              d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
+
+        <!-- Wishlist Button -->
+        <button
+          type="button"
+          id="wishlistOpenBtn"
+          class="icon-btn badge-btn"
+          aria-label="Open wishlist (0 items)"
+          aria-controls="wishlistDrawer"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
+            <path
+              d="M12 20.4s-7.2-4.4-9.2-8.7A5.2 5.2 0 0 1 12 6.8a5.2 5.2 0 0 1 9.2 4.9c-2 4.3-9.2 8.7-9.2 8.7Z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span class="counter-badge" id="wishlistCount" aria-hidden="true">0</span>
+        </button>
+
+        <!-- Cart Button -->
+        <button
+          type="button"
+          id="cartOpenBtn"
+          class="cart-trigger"
+          aria-label="Open shopping bag (0 items)"
+          aria-controls="cartDrawer"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <path
+              d="M5.5 8h13l1.1 11.4a1.5 1.5 0 0 1-1.5 1.6H5.9a1.5 1.5 0 0 1-1.5-1.6L5.5 8Z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M8.5 8V6.2a3.5 3.5 0 1 1 7 0V8"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="cart-trigger-label">Bag</span>
+          <span class="cart-count-pill" id="cartCount" aria-hidden="true">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Category Strip -->
+    <div class="mobile-nav-strip" aria-label="Mobile product categories">
+      <div class="mobile-nav-inner" id="mobileNavCategories">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Banner -->
+    <section class="hero" aria-label="Featured collection">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            Issue 04 · Quiet Forms Collection
+          </p>
+          <h1 class="hero-title">
+            Everyday essentials, shaped with <em>restraint</em>.
+          </h1>
+          <p class="hero-subtitle">
+            Raw-loomed linen, botanical skin rituals, and wheel-thrown stoneware — thoughtfully designed for unhurried daily living and crafted in small batches across India.
+          </p>
+          <div class="hero-cta-group">
+            <button type="button" class="btn btn-primary btn-lg" id="heroShopBtn">
+              Shop Collection
+              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true">
+                <path d="M4.5 10h11M11 5.5l4.5 4.5L11 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button type="button" class="btn btn-outline btn-lg" id="heroNewArrivalsBtn">
+              New Arrivals
+            </button>
+          </div>
+          <dl class="hero-highlights">
+            <div>
+              <dt>12</dt>
+              <dd>Curated objects</dd>
+            </div>
+            <div>
+              <dt>₹999+</dt>
+              <dd>Free shipping</dd>
+            </div>
+            <div>
+              <dt>14 Days</dt>
+              <dd>Easy returns</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-frame">
+            <div class="hero-plate hero-plate-main">
+              <svg viewBox="0 0 420 460" width="100%" height="100%" role="presentation">
+                <defs>
+                  <linearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#EDE4D6" />
+                    <stop offset="100%" stop-color="#DDD0BC" />
+                  </linearGradient>
+                  <radialGradient id="heroSun" cx="72%" cy="22%" r="48%">
+                    <stop offset="0%" stop-color="#FBF6EE" stop-opacity="0.9" />
+                    <stop offset="100%" stop-color="#EDE4D6" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="plinthGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#FAF6EF" />
+                    <stop offset="100%" stop-color="#E3D7C6" />
+                  </linearGradient>
+                </defs>
+                <rect width="420" height="460" rx="18" fill="url(#heroBg)" />
+                <rect width="420" height="460" rx="18" fill="url(#heroSun)" />
+                <!-- Editorial arch -->
+                <path d="M92 380V195c0-68 52-122 118-122s118 54 118 122v185H92Z" fill="#F6F1E8" opacity="0.72" />
+                <circle cx="292" cy="118" r="34" fill="#C97D52" opacity="0.22" />
+                <!-- Ground shadow -->
+                <ellipse cx="212" cy="366" rx="134" ry="18" fill="#5D4A38" opacity="0.16" />
+                <!-- Minimalist pedestal -->
+                <rect x="66" y="362" width="290" height="22" rx="4" fill="url(#plinthGrad)" />
+                <rect x="78" y="384" width="266" height="44" rx="2" fill="#D5C6B2" opacity="0.65" />
+                <!-- Stoneware vase -->
+                <path
+                  d="M168 362c-16-24-22-56-18-88 3-26 14-48 22-64h38c8 16 19 38 22 64 4 32-2 64-18 88h-46Z"
+                  fill="#B98B68"
+                />
+                <ellipse cx="191" cy="210" rx="19" ry="5" fill="#8C6245" />
+                <path d="M165 256c18 6 34 6 52 0" stroke="#9C7152" stroke-width="2" fill="none" opacity="0.55" />
+                <!-- Dry botanical stems -->
+                <path d="M188 210c-8-38-14-76-4-112" stroke="#5A4A3A" stroke-width="1.8" fill="none" stroke-linecap="round" />
+                <path d="M196 210c12-30 22-58 34-84" stroke="#5A4A3A" stroke-width="1.6" fill="none" stroke-linecap="round" />
+                <ellipse cx="176" cy="134" rx="10" ry="5" transform="rotate(-32 176 134)" fill="#8B9474" opacity="0.85" />
+                <ellipse cx="216" cy="150" rx="11" ry="5" transform="rotate(26 216 150)" fill="#8B9474" opacity="0.78" />
+                <ellipse cx="185" cy="108" rx="8" ry="4" transform="rotate(-14 185 108)" fill="#A3A98D" opacity="0.85" />
+                <!-- Amber apothecary bottle -->
+                <rect x="242" y="274" width="60" height="88" rx="10" fill="#7D4525" />
+                <rect x="248" y="278" width="10" height="80" rx="5" fill="#B56D43" opacity="0.35" />
+                <rect x="260" y="254" width="24" height="22" rx="3" fill="#2A2420" />
+                <rect x="268" y="238" width="8" height="18" rx="3" fill="#3D342E" />
+                <rect x="247" y="302" width="50" height="40" rx="2" fill="#F8F3EB" />
+                <line x1="255" y1="315" x2="289" y2="315" stroke="#2D2622" stroke-width="2" />
+                <line x1="259" y1="325" x2="285" y2="325" stroke="#8C7E70" stroke-width="1.4" />
+                <line x1="263" y1="333" x2="281" y2="333" stroke="#8C7E70" stroke-width="1.2" />
+                <!-- Folded linen stack -->
+                <rect x="94" y="328" width="72" height="18" rx="5" fill="#727A66" />
+                <rect x="100" y="344" width="74" height="18" rx="5" fill="#EFE7DA" />
+                <path d="M104 353h66" stroke="#CFC4B2" stroke-width="1" stroke-dasharray="3 3" />
+              </svg>
+            </div>
+            <div class="hero-caption-card">
+              <span class="caption-tag">Spotlight</span>
+              <p class="caption-title">Raw Linen &amp; Stoneware Edit</p>
+              <p class="caption-price">Starting from ₹680</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Catalog Section -->
+    <section class="catalog-section" id="catalog" aria-labelledby="catalogHeading">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="section-eyebrow">The Collection</p>
+            <h2 class="section-title" id="catalogHeading">Curated Pieces</h2>
+          </div>
+          <p class="result-count" id="resultCount" aria-live="polite">Showing 12 items</p>
+        </div>
+
+        <!-- Sort & Filter Toolbar -->
+        <div class="toolbar" role="region" aria-label="Filter and sort products">
+          <div class="toolbar-categories" id="toolbarCategories" role="tablist" aria-label="Filter by category">
+            <!-- Populated by app.js -->
+          </div>
+
+          <div class="toolbar-controls">
+            <button
+              type="button"
+              id="newArrivalsToggle"
+              class="filter-chip"
+              aria-pressed="false"
+            >
+              <span class="chip-dot" aria-hidden="true"></span>
+              New Arrivals
+            </button>
+
+            <div class="select-group">
+              <label for="priceFilter" class="sr-only">Filter by price range</label>
+              <select id="priceFilter" class="control-select" aria-label="Filter by price range">
+                <option value="all">All Prices</option>
+                <option value="under-1000">Under ₹1,000</option>
+                <option value="1000-2000">₹1,000 – ₹2,000</option>
+                <option value="2000-3000">₹2,000 – ₹3,000</option>
+                <option value="over-3000">Above ₹3,000</option>
+              </select>
+            </div>
+
+            <div class="select-group">
+              <label for="sortSelect" class="sr-only">Sort products</label>
+              <select id="sortSelect" class="control-select" aria-label="Sort products">
+                <option value="featured">Sort: Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="rating-desc">Top Rated</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Filter Pills -->
+        <div class="active-filters" id="activeFilters" hidden>
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Product Grid -->
+        <div class="product-grid" id="productGrid" aria-live="polite">
+          <!-- Populated by app.js -->
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+              <circle cx="21" cy="21" r="13" stroke="currentColor" stroke-width="1.6" />
+              <path d="M31 31l10 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              <path d="M16 21h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h3>No pieces match your selection</h3>
+          <p>Try loosening your search keyword, category, or price filter to explore the full collection.</p>
+          <button type="button" class="btn btn-outline" id="resetFiltersBtn">Reset all filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Value Strip -->
+    <section class="values-strip" aria-label="Store promises">
+      <div class="container values-grid">
+        <article class="value-item">
+          <span class="value-num" aria-hidden="true">01</span>
+          <div>
+            <h3>Small-Batch Craft</h3>
+            <p>Produced in limited runs with independent weavers, potters, and formulators in Jaipur, Kochi, and Bengaluru.</p>
+          </div>
+        </article>
+        <article class="value-item">
+          <span class="value-num" aria-hidden="true">02</span>
+          <div>
+            <h3>Complimentary Shipping</h3>
+            <p>Free carbon-neutral delivery on every order above ₹999, dispatched within 24–48 business hours.</p>
+          </div>
+        </article>
+        <article class="value-item">
+          <span class="value-num" aria-hidden="true">03</span>
+          <div>
+            <h3>Unhurried Returns</h3>
+            <p>Live with your pieces comfortably. Unused items may be exchanged or returned within 14 days.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">KORA</span>
+        <p>Curated everyday fashion, accessories, botanical care, and home objects priced in INR (₹).</p>
+      </div>
+      <div class="footer-meta">
+        <p>Use promo code <strong>SAVE10</strong> at checkout for 10% off.</p>
+        <p class="footer-note">Demo storefront · Cart &amp; wishlist are saved locally in your browser.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Shared Overlay Backdrop -->
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <!-- Slide-Over Shopping Cart Drawer -->
+  <aside
+    class="drawer"
+    id="cartDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cartDrawerTitle"
+    hidden
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="cartDrawerTitle">Your Bag</h2>
+        <p class="drawer-subtitle" id="cartSubtitle">0 items</p>
+      </div>
+      <button type="button" class="icon-btn" id="cartCloseBtn" aria-label="Close shopping bag">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Free Shipping Progress -->
+    <div class="shipping-meter" id="shippingMeter">
+      <p class="shipping-text" id="shippingText">Add ₹999 more for complimentary shipping</p>
+      <div class="shipping-track" role="progressbar" aria-valuemin="0" aria-valuemax="999" aria-valuenow="0" id="shippingProgressWrap">
+        <div class="shipping-fill" id="shippingFill" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="drawer-body" id="cartItemsContainer">
+      <!-- Populated by app.js -->
+    </div>
+
+    <div class="drawer-footer" id="cartFooter">
+      <!-- Promo Code -->
+      <form class="promo-form" id="promoForm" novalidate>
+        <label for="promoInput" class="sr-only">Promo code</label>
+        <input
+          type="text"
+          id="promoInput"
+          class="promo-input"
+          placeholder="Promo code (try SAVE10)"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-outline promo-apply-btn">Apply</button>
+      </form>
+      <p class="promo-feedback" id="promoFeedback" role="status" aria-live="polite" hidden></p>
+
+      <!-- Totals -->
+      <dl class="totals-list">
+        <div class="totals-row">
+          <dt>Subtotal</dt>
+          <dd id="cartSubtotal">₹0</dd>
+        </div>
+        <div class="totals-row totals-discount" id="cartDiscountRow" hidden>
+          <dt>
+            Discount <span class="promo-pill" id="appliedPromoTag">SAVE10</span>
+            <button type="button" class="link-btn" id="removePromoBtn" aria-label="Remove promo code">Remove</button>
+          </dt>
+          <dd id="cartDiscount">-₹0</dd>
+        </div>
+        <div class="totals-row">
+          <dt>Shipping</dt>
+          <dd id="cartShipping">₹0</dd>
+        </div>
+        <div class="totals-row totals-grand">
+          <dt>Total</dt>
+          <dd id="cartTotal">₹0</dd>
+        </div>
+      </dl>
+
+      <button type="button" class="btn btn-primary btn-block btn-lg" id="checkoutOpenBtn">
+        Proceed to Checkout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Slide-Over Wishlist Drawer -->
+  <aside
+    class="drawer"
+    id="wishlistDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="wishlistDrawerTitle"
+    hidden
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="wishlistDrawerTitle">Saved Pieces</h2>
+        <p class="drawer-subtitle" id="wishlistSubtitle">0 items</p>
+      </div>
+      <button type="button" class="icon-btn" id="wishlistCloseBtn" aria-label="Close wishlist">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="wishlistItemsContainer">
+      <!-- Populated by app.js -->
+    </div>
+  </aside>
+
+  <!-- Quick View Modal -->
+  <div
+    class="modal"
+    id="quickViewModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quickViewTitle"
+    hidden
+  >
+    <div class="modal-card modal-quickview">
+      <button type="button" class="icon-btn modal-close" id="quickViewCloseBtn" aria-label="Close quick view">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="qv-content" id="quickViewContent">
+        <!-- Populated by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Simulated Checkout Modal -->
+  <div
+    class="modal"
+    id="checkoutModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="checkoutTitle"
+    hidden
+  >
+    <div class="modal-card modal-checkout">
+      <button type="button" class="icon-btn modal-close" id="checkoutCloseBtn" aria-label="Close checkout">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <!-- Checkout Form View -->
+      <div id="checkoutFormView">
+        <div class="modal-head">
+          <p class="section-eyebrow">Simulated Checkout</p>
+          <h2 id="checkoutTitle">Complete Your Order</h2>
+        </div>
+
+        <div class="checkout-grid">
+          <form class="checkout-form" id="checkoutForm" novalidate>
+            <fieldset class="form-section">
+              <legend>Delivery Details</legend>
+              <div class="form-row">
+                <div class="field">
+                  <label for="coName">Full Name *</label>
+                  <input type="text" id="coName" name="fullName" placeholder="Aanya Sharma" required />
+                  <span class="field-error" id="errName"></span>
+                </div>
+              </div>
+              <div class="form-row two-col">
+                <div class="field">
+                  <label for="coEmail">Email *</label>
+                  <input type="email" id="coEmail" name="email" placeholder="aanya@example.com" required />
+                  <span class="field-error" id="errEmail"></span>
+                </div>
+                <div class="field">
+                  <label for="coPhone">Mobile Number *</label>
+                  <input type="tel" id="coPhone" name="phone" placeholder="9876543210" maxlength="10" required />
+                  <span class="field-error" id="errPhone"></span>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label for="coAddress">Street Address *</label>
+                  <input type="text" id="coAddress" name="address" placeholder="42 Indiranagar 12th Main, Apt 3B" required />
+                  <span class="field-error" id="errAddress"></span>
+                </div>
+              </div>
+              <div class="form-row three-col">
+                <div class="field">
+                  <label for="coCity">City *</label>
+                  <input type="text" id="coCity" name="city" placeholder="Bengaluru" required />
+                  <span class="field-error" id="errCity"></span>
+                </div>
+                <div class="field">
+                  <label for="coState">State *</label>
+                  <input type="text" id="coState" name="state" placeholder="Karnataka" required />
+                  <span class="field-error" id="errState"></span>
+                </div>
+                <div class="field">
+                  <label for="coPin">PIN Code *</label>
+                  <input type="text" id="coPin" name="pinCode" placeholder="560038" maxlength="6" required />
+                  <span class="field-error" id="errPin"></span>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>Payment Method (Demo)</legend>
+              <div class="payment-options">
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="UPI" checked />
+                  <span>
+                    <strong>UPI</strong>
+                    <small>Instant simulated payment</small>
+                  </span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="Card" />
+                  <span>
+                    <strong>Credit / Debit Card</strong>
+                    <small>No real charge or card input</small>
+                  </span>
+                </label>
+                <label class="payment-option">
+                  <input type="radio" name="paymentMethod" value="COD" />
+                  <span>
+                    <strong>Cash on Delivery</strong>
+                    <small>Pay when your parcel arrives</small>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="placeOrderBtn">
+              Place Order
+            </button>
+          </form>
+
+          <aside class="checkout-summary" aria-label="Order summary">
+            <h3>Order Summary</h3>
+            <div class="co-items" id="checkoutItems">
+              <!-- Populated by app.js -->
+            </div>
+            <dl class="totals-list checkout-totals">
+              <div class="totals-row">
+                <dt>Subtotal</dt>
+                <dd id="coSubtotal">₹0</dd>
+              </div>
+              <div class="totals-row totals-discount" id="coDiscountRow" hidden>
+                <dt>Discount (<span id="coPromoLabel">SAVE10</span>)</dt>
+                <dd id="coDiscount">-₹0</dd>
+              </div>
+              <div class="totals-row">
+                <dt>Shipping</dt>
+                <dd id="coShipping">₹0</dd>
+              </div>
+              <div class="totals-row totals-grand">
+                <dt>Total Payable</dt>
+                <dd id="coTotal">₹0</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+
+      <!-- Confirmation View -->
+      <div id="checkoutConfirmView" class="confirm-view" hidden>
+        <div class="confirm-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none">
+            <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-width="1.8" />
+            <path d="M14.5 24.5l6.5 6.5 13-13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <p class="section-eyebrow">Order Confirmed</p>
+        <h2>Thank you for shopping with KORA</h2>
+        <p class="confirm-copy">
+          Your simulated order has been placed and a confirmation preview has been prepared for
+          <strong id="confirmEmail"></strong>.
+        </p>
+
+        <div class="confirm-meta">
+          <div>
+            <span>Order ID</span>
+            <strong id="confirmOrderId">KORA-2026-0000</strong>
+          </div>
+          <div>
+            <span>Estimated Delivery</span>
+            <strong id="confirmDeliveryDate">3–5 business days</strong>
+          </div>
+          <div>
+            <span>Total Paid</span>
+            <strong id="confirmTotal">₹0</strong>
+          </div>
+          <div>
+            <span>Payment</span>
+            <strong id="confirmPayment">UPI</strong>
+          </div>
+        </div>
+
+        <p class="confirm-address" id="confirmAddress"></p>
+
+        <button type="button" class="btn btn-primary btn-lg" id="confirmDoneBtn">
+          Continue Shopping
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
