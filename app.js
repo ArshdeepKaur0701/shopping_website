@@ -16,6 +16,7 @@
     wishlist: "kora_wishlist_v1",
     promo: "kora_promo_v1",
     theme: "kora_theme_v1",
+    user: "kora_user_v1",
   };
 
   const CATEGORIES = ["All", "Apparel", "Accessories", "Beauty", "Lifestyle"];
@@ -718,11 +719,12 @@
     wishlist: readStorage(STORAGE_KEYS.wishlist, []),
     appliedPromo: readStorage(STORAGE_KEYS.promo, ""),
     theme: readStorage(STORAGE_KEYS.theme, "light"),
+    user: readStorage(STORAGE_KEYS.user, null),
     activeQuickViewId: null,
     qvQuantity: 1,
     activeOverlay: null, // 'cart' | 'wishlist' | 'quickview' | 'checkout' | null
   };
-
+   
   /* ========================================================================
      4. DOM References
      ======================================================================== */
@@ -802,9 +804,19 @@
     confirmPayment: document.getElementById("confirmPayment"),
     confirmAddress: document.getElementById("confirmAddress"),
     confirmDoneBtn: document.getElementById("confirmDoneBtn"),
+    authOpenBtn: document.getElementById("authOpenBtn"),
+    authBtnLabel: document.getElementById("authBtnLabel"),
+    authModal: document.getElementById("authModal"),
+    authCloseBtn: document.getElementById("authCloseBtn"),
+    authFormView: document.getElementById("authFormView"),
+    authForm: document.getElementById("authForm"),
+    authAccountView: document.getElementById("authAccountView"),
+    authAccountEmail: document.getElementById("authAccountEmail"),
+    signOutBtn: document.getElementById("signOutBtn"),
 
     toastRegion: document.getElementById("toastRegion"),
   };
+  
 
   /* ========================================================================
      5. Helpers
@@ -946,10 +958,12 @@
     dom.wishlistDrawer.hidden = true;
     dom.quickViewModal.hidden = true;
     dom.checkoutModal.hidden = true;
+    dom.authModal.hidden = true;
     dom.backdrop.hidden = true;
     document.body.classList.remove("no-scroll");
     dom.cartOpenBtn.setAttribute("aria-expanded", "false");
     dom.wishlistOpenBtn.setAttribute("aria-expanded", "false");
+    dom.authOpenBtn.setAttribute("aria-expanded", "false");
     state.activeOverlay = null;
   }
 
@@ -978,6 +992,20 @@
       renderCheckoutSummary();
       dom.checkoutModal.hidden = false;
       dom.checkoutCloseBtn.focus();
+    }else if (name === "auth") {
+      const signedIn = Boolean(state.user);
+      dom.authFormView.hidden = signedIn;
+      dom.authAccountView.hidden = !signedIn;
+      if (signedIn) {
+        dom.authAccountEmail.textContent = state.user.email;
+      }
+      dom.authModal.hidden = false;
+      dom.authOpenBtn.setAttribute("aria-expanded", "true");
+      if (signedIn) {
+        dom.signOutBtn.focus();
+      } else {
+        dom.authForm.email.focus();
+      }
     }
   }
 
@@ -1015,6 +1043,13 @@
     dom.wishlistOpenBtn.setAttribute(
       "aria-label",
       `Open wishlist (${wishCount} ${wishCount === 1 ? "item" : "items"})`
+    );
+    const signedIn = Boolean(state.user);
+    dom.authOpenBtn.classList.toggle("is-signed-in", signedIn);
+    dom.authBtnLabel.textContent = signedIn ? "Account" : "Sign In";
+    dom.authOpenBtn.setAttribute(
+      "aria-label",
+      signedIn ? `Account (${state.user.email})` : "Sign in to your account"
     );
   }
 
@@ -1693,6 +1728,41 @@
     if (firstInvalid) firstInvalid.focus();
     return valid;
   }
+  function validateAuthForm(form) {
+    const fields = [
+      {
+        el: form.email,
+        err: document.getElementById("errAuthEmail"),
+        check: (v) =>
+          /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || "Enter a valid email address.",
+      },
+      {
+        el: form.password,
+        err: document.getElementById("errAuthPassword"),
+        check: (v) =>
+          v.trim().length >= 6 || "Password must be at least 6 characters.",
+      },
+    ];
+
+    let valid = true;
+    let firstInvalid = null;
+
+    fields.forEach(({ el, err, check }) => {
+      const result = check(el.value);
+      if (result !== true) {
+        valid = false;
+        el.classList.add("invalid");
+        err.textContent = result;
+        if (!firstInvalid) firstInvalid = el;
+      } else {
+        el.classList.remove("invalid");
+        err.textContent = "";
+      }
+    });
+
+    if (firstInvalid) firstInvalid.focus();
+    return valid;
+  }
 
   function generateOrderId() {
     const year = new Date().getFullYear();
@@ -1891,6 +1961,34 @@
     dom.quickViewCloseBtn.addEventListener("click", closeAllOverlays);
     dom.checkoutCloseBtn.addEventListener("click", closeAllOverlays);
     dom.backdrop.addEventListener("click", closeAllOverlays);
+    // Sign-In / Sign-Out
+    dom.authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validateAuthForm(dom.authForm)) return;
+
+      state.user = { email: dom.authForm.email.value.trim() };
+      writeStorage(STORAGE_KEYS.user, state.user);
+      dom.authForm.reset();
+      renderHeaderState();
+      closeAllOverlays();
+      showToast(`Signed in as ${state.user.email}`);
+    });
+
+    dom.authForm.addEventListener("input", (e) => {
+      if (e.target.classList.contains("invalid")) {
+        e.target.classList.remove("invalid");
+        const errEl = e.target.closest(".field")?.querySelector(".field-error");
+        if (errEl) errEl.textContent = "";
+      }
+    });
+
+    dom.signOutBtn.addEventListener("click", () => {
+      state.user = null;
+      writeStorage(STORAGE_KEYS.user, null);
+      renderHeaderState();
+      closeAllOverlays();
+      showToast("Signed out");
+    });
 
     // Cart Drawer Delegation
     dom.cartItemsContainer.addEventListener("click", (e) => {

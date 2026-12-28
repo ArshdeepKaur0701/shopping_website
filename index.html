@@ -70,6 +70,7 @@
             </svg>
           </button>
         </div>
+        
 
         <!-- Theme Toggle -->
         <button
@@ -117,6 +118,25 @@
             />
           </svg>
           <span class="counter-badge" id="wishlistCount" aria-hidden="true">0</span>
+        </button>
+        <button
+          type="button"
+          id="authOpenBtn"
+          class="auth-trigger"
+          aria-label="Sign in to your account"
+          aria-controls="authModal"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <circle cx="12" cy="8.5" r="3.5" stroke="currentColor" stroke-width="1.6" />
+            <path
+              d="M5 19.2c0-3.2 3.1-5.2 7-5.2s7 2 7 5.2"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+          </svg>
+          <span class="auth-trigger-label" id="authBtnLabel">Sign In</span>
         </button>
 
         <!-- Cart Button -->
@@ -679,6 +699,56 @@
         <button type="button" class="btn btn-primary btn-lg" id="confirmDoneBtn">
           Continue Shopping
         </button>
+      </div>
+    </div>
+  </div>
+  <!-- Sign-In Modal -->
+  <div
+    class="modal"
+    id="authModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="authTitle"
+    hidden
+  >
+    <div class="modal-card modal-auth">
+      <button type="button" class="icon-btn modal-close" id="authCloseBtn" aria-label="Close sign-in dialog">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div id="authFormView">
+        <div class="modal-head">
+          <p class="section-eyebrow">Account</p>
+          <h2 id="authTitle">Sign In</h2>
+        </div>
+
+        <form id="authForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="authEmail">Email *</label>
+              <input type="email" id="authEmail" name="email" placeholder="aanya@example.com" autocomplete="email" required />
+              <span class="field-error" id="errAuthEmail"></span>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="authPassword">Password *</label>
+              <input type="password" id="authPassword" name="password" placeholder="Minimum 6 characters" autocomplete="current-password" required />
+              <span class="field-error" id="errAuthPassword"></span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+          <p class="auth-note">Demo sign-in only — validated client-side. No password is stored or sent.</p>
+        </form>
+      </div>
+
+      <div id="authAccountView" class="auth-account" hidden>
+        <p class="section-eyebrow">Signed In</p>
+        <h2>Welcome back</h2>
+        <p class="auth-note">Signed in as <strong id="authAccountEmail"></strong></p>
+        <button type="button" class="btn btn-outline btn-block" id="signOutBtn">Sign Out</button>
       </div>
     </div>
   </div>
