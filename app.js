@@ -2255,6 +2255,122 @@
       }
     });
   }
+    function initSalePopup() {
+    const SALE_POPUP_KEY = "kora_sale_popup_shown_v1";
+    const SALE_CODE = "SAVE10";
+
+    const saleBackdrop = document.getElementById("saleBackdrop");
+    const saleModal = document.getElementById("salePopupModal");
+    const closeBtn = document.getElementById("saleModalCloseBtn");
+    const copyBtn = document.getElementById("saleCopyCodeBtn");
+    const feedback = document.getElementById("saleCopyFeedback");
+    const shopLink = document.getElementById("saleShopLink");
+
+    if (!saleBackdrop || !saleModal) return;
+
+    let lastFocused = null;
+
+    function hasBeenShown() {
+      try {
+        return sessionStorage.getItem(SALE_POPUP_KEY) === "1";
+      } catch {
+        return false;
+      }
+    }
+
+    function markShown() {
+      try {
+        sessionStorage.setItem(SALE_POPUP_KEY, "1");
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    function openSalePopup() {
+      const anyOtherOpen =
+        state.activeOverlay ||
+        (dom.backdrop && !dom.backdrop.hidden) ||
+        !document.getElementById("authModal")?.hidden;
+      if (anyOtherOpen) return;
+
+      lastFocused = document.activeElement;
+      markShown();
+      saleBackdrop.hidden = false;
+      saleModal.hidden = false;
+      document.body.classList.add("no-scroll");
+      closeBtn?.focus();
+    }
+
+    function closeSalePopup() {
+      if (saleModal.hidden) return;
+      saleModal.hidden = true;
+      saleBackdrop.hidden = true;
+      if (!state.activeOverlay && (!dom.backdrop || dom.backdrop.hidden)) {
+        document.body.classList.remove("no-scroll");
+      }
+      if (lastFocused && typeof lastFocused.focus === "function") {
+        lastFocused.focus();
+      }
+    }
+
+    closeBtn?.addEventListener("click", closeSalePopup);
+    saleBackdrop.addEventListener("click", closeSalePopup);
+
+    shopLink?.addEventListener("click", () => {
+      closeSalePopup();
+      dom.catalogSection?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    copyBtn?.addEventListener("click", async () => {
+      let copied = false;
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(SALE_CODE);
+          copied = true;
+        }
+      } catch {
+        copied = false;
+      }
+
+      if (!copied) {
+        const temp = document.createElement("textarea");
+        temp.value = SALE_CODE;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        }
+        temp.remove();
+      }
+
+      copyBtn.textContent = copied ? "Copied!" : SALE_CODE;
+      if (feedback) {
+        feedback.hidden = false;
+        feedback.textContent = copied
+          ? "SAVE10 copied — apply it in your bag at checkout."
+          : "Select and copy SAVE10 to use at checkout.";
+      }
+      if (copied && typeof showToast === "function") {
+        showToast("Copied promo code SAVE10");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !saleModal.hidden) {
+        closeSalePopup();
+      }
+    });
+
+    if (!hasBeenShown()) {
+      window.setTimeout(openSalePopup, 1500);
+    }
+  }
+
+ 
 
   /* ========================================================================
      12. Initialization
@@ -2268,4 +2384,5 @@
   }
 
   init();
+  initSalePopup();
 })();

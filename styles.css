@@ -2294,6 +2294,94 @@ a {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
 }
+/* Seasonal Sale Popup (sits above .modal at 110, below .toast-region at 150) */
+.sale-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 115;
+  background: var(--overlay);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 200ms var(--ease);
+}
+
+.sale-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  pointer-events: none;
+}
+
+.sale-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: 34px 28px 28px;
+  text-align: center;
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  pointer-events: auto;
+  animation: modalIn 240ms var(--ease);
+}
+
+.sale-title {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.18;
+}
+
+.sale-copy {
+  margin: 0 0 22px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
+.sale-code-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.sale-code-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.sale-code-value {
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+
+.sale-copy-btn {
+  padding: 7px 14px;
+  font-size: 12.5px;
+}
+
+.sale-feedback {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--sage);
+}
+
+.sale-actions {
+  margin-top: 20px;
+}
 /* ==========================================================================
    Toast Notifications
    ========================================================================== */
