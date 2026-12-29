@@ -731,8 +731,8 @@
      4. DOM References
      ======================================================================== */
   const dom = {
-    backdrop: document.getElementById("backdrop"),
-    cartOpenBtn: document.getElementById("cartOpenBtn"),
+   
+    siteHeader: document.getElementById("siteHeader"),
     cartCount: document.getElementById("cartCount"),
     cartDrawer: document.getElementById("cartDrawer"),
     cartCloseBtn: document.getElementById("cartCloseBtn"),
@@ -747,8 +747,7 @@
     appliedPromoTag: document.getElementById("appliedPromoTag"),
     removePromoBtn: document.getElementById("removePromoBtn"),
     cartDiscount: document.getElementById("cartDiscount"),
-    cartTotal: document.getElementById("cartTotal"),
-    siteHeader: document.getElementById("siteHeader"),
+   
     navCategories: document.getElementById("navCategories"),
     mobileNavCategories: document.getElementById("mobileNavCategories"),
     toolbarCategories: document.getElementById("toolbarCategories"),
@@ -1039,14 +1038,13 @@
   }
   
 
-  function openOverlay(name) {
+    function openOverlay(name) {
     closeAllOverlays();
-    dom.cartDrawer.hidden = false;
     state.activeOverlay = name;
     dom.backdrop.hidden = false;
-    dom.cartOpenBtn.setAttribute("aria-expanded", "true");
     document.body.classList.add("no-scroll");
-    dom.cartCloseBtn.focus();
+
+    
 
     if (name === "cart") {
       renderCart();
@@ -2030,13 +2028,17 @@
     });
 
     // Drawer open / close
+    
     dom.cartOpenBtn.addEventListener("click", () => openOverlay("cart"));
     dom.cartCloseBtn.addEventListener("click", closeAllOverlays);
     dom.wishlistOpenBtn.addEventListener("click", () => openOverlay("wishlist"));
     dom.wishlistCloseBtn.addEventListener("click", closeAllOverlays);
     dom.quickViewCloseBtn.addEventListener("click", closeAllOverlays);
     dom.checkoutCloseBtn.addEventListener("click", closeAllOverlays);
+    dom.authOpenBtn.addEventListener("click", () => openOverlay("auth"));
+    dom.authCloseBtn.addEventListener("click", closeAllOverlays);
     dom.backdrop.addEventListener("click", closeAllOverlays);
+    
     function renderCart() {
     const { subtotal, discount, total, totalCount, promoInfo } = getCartTotals();
     dom.cartSubtitle.textContent = `${totalCount} ${totalCount === 1 ? "item" : "items"}`;
