@@ -733,23 +733,11 @@
   const dom = {
    
     siteHeader: document.getElementById("siteHeader"),
-    cartCount: document.getElementById("cartCount"),
-    cartDrawer: document.getElementById("cartDrawer"),
-    cartCloseBtn: document.getElementById("cartCloseBtn"),
-    cartSubtitle: document.getElementById("cartSubtitle"),
-    cartItemsContainer: document.getElementById("cartItemsContainer"),
-    cartFooter: document.getElementById("cartFooter"),
-    promoForm: document.getElementById("promoForm"),
-    promoInput: document.getElementById("promoInput"),
-    promoFeedback: document.getElementById("promoFeedback"),
-    cartSubtotal: document.getElementById("cartSubtotal"),
-    cartDiscountRow: document.getElementById("cartDiscountRow"),
-    appliedPromoTag: document.getElementById("appliedPromoTag"),
-    removePromoBtn: document.getElementById("removePromoBtn"),
-    cartDiscount: document.getElementById("cartDiscount"),
-   
     navCategories: document.getElementById("navCategories"),
     mobileNavCategories: document.getElementById("mobileNavCategories"),
+
+  
+   
     toolbarCategories: document.getElementById("toolbarCategories"),
     navSearchInput: document.getElementById("navSearchInput"),
     searchClearBtn: document.getElementById("searchClearBtn"),
@@ -878,58 +866,7 @@
 
     return { subtotal, discount, shipping, total, totalCount, promoInfo };
   }
-  function renderCart() {
-    const { subtotal, discount, total, totalCount, promoInfo } = getCartTotals();
-    dom.cartSubtitle.textContent = `${totalCount} ${totalCount === 1 ? "item" : "items"}`;
-    dom.cartCount.textContent = String(totalCount);
 
-    if (state.cart.length === 0) {
-      dom.cartItemsContainer.innerHTML = `
-        <div class="drawer-empty">
-          <h3>Your bag is empty</h3>
-          <p>Add an item to see it here.</p>
-        </div>`;
-      dom.cartFooter.hidden = true;
-      return;
-    }
-
-    dom.cartFooter.hidden = false;
-    dom.cartItemsContainer.innerHTML = state.cart
-      .map((item) => {
-        const product = getProductById(item.productId);
-        if (!product) return "";
-        return `
-          <article class="cart-item" data-cart-key="${escapeHtml(item.key)}">
-            <div class="cart-thumb">${renderProductVisual(product, item.variant)}</div>
-            <div class="cart-item-info">
-              <div class="cart-item-top">
-                <div>
-                  <h3 class="cart-item-title">${escapeHtml(product.name)}</h3>
-                  <p class="cart-item-variant">${escapeHtml(item.variant)} · ${formatINR(product.price)}</p>
-                </div>
-                <button type="button" class="item-remove-btn" data-cart-action="remove" data-cart-key="${escapeHtml(item.key)}" aria-label="Remove ${escapeHtml(product.name)}">×</button>
-              </div>
-              <div class="cart-item-bottom">
-                <div class="qty-control">
-                  <button type="button" class="qty-btn" data-cart-action="dec" data-cart-key="${escapeHtml(item.key)}" aria-label="Decrease quantity">−</button>
-                  <span class="qty-val">${item.qty}</span>
-                  <button type="button" class="qty-btn" data-cart-action="inc" data-cart-key="${escapeHtml(item.key)}" aria-label="Increase quantity">+</button>
-                </div>
-                <span class="cart-line-price">${formatINR(product.price * item.qty)}</span>
-              </div>
-            </div>
-          </article>`;
-      })
-      .join("");
-
-    dom.cartSubtotal.textContent = formatINR(subtotal);
-    dom.cartDiscountRow.hidden = !(promoInfo && discount > 0);
-    if (promoInfo && discount > 0) {
-      dom.appliedPromoTag.textContent = state.appliedPromo;
-      dom.cartDiscount.textContent = `-${formatINR(discount)}`;
-    }
-    dom.cartTotal.textContent = formatINR(total);
-  }
 
   function getFilteredProducts() {
     const query = state.search.trim().toLowerCase();
@@ -2039,58 +1976,7 @@
     dom.authCloseBtn.addEventListener("click", closeAllOverlays);
     dom.backdrop.addEventListener("click", closeAllOverlays);
     
-    function renderCart() {
-    const { subtotal, discount, total, totalCount, promoInfo } = getCartTotals();
-    dom.cartSubtitle.textContent = `${totalCount} ${totalCount === 1 ? "item" : "items"}`;
-    dom.cartCount.textContent = String(totalCount);
-
-    if (state.cart.length === 0) {
-      dom.cartItemsContainer.innerHTML = `
-        <div class="drawer-empty">
-          <h3>Your bag is empty</h3>
-          <p>Add an item to see it here.</p>
-        </div>`;
-      dom.cartFooter.hidden = true;
-      return;
-    }
-
-    dom.cartFooter.hidden = false;
-    dom.cartItemsContainer.innerHTML = state.cart
-      .map((item) => {
-        const product = getProductById(item.productId);
-        if (!product) return "";
-        return `
-          <article class="cart-item" data-cart-key="${escapeHtml(item.key)}">
-            <div class="cart-thumb">${renderProductVisual(product, item.variant)}</div>
-            <div class="cart-item-info">
-              <div class="cart-item-top">
-                <div>
-                  <h3 class="cart-item-title">${escapeHtml(product.name)}</h3>
-                  <p class="cart-item-variant">${escapeHtml(item.variant)} · ${formatINR(product.price)}</p>
-                </div>
-                <button type="button" class="item-remove-btn" data-cart-action="remove" data-cart-key="${escapeHtml(item.key)}" aria-label="Remove ${escapeHtml(product.name)}">×</button>
-              </div>
-              <div class="cart-item-bottom">
-                <div class="qty-control">
-                  <button type="button" class="qty-btn" data-cart-action="dec" data-cart-key="${escapeHtml(item.key)}" aria-label="Decrease quantity">−</button>
-                  <span class="qty-val">${item.qty}</span>
-                  <button type="button" class="qty-btn" data-cart-action="inc" data-cart-key="${escapeHtml(item.key)}" aria-label="Increase quantity">+</button>
-                </div>
-                <span class="cart-line-price">${formatINR(product.price * item.qty)}</span>
-              </div>
-            </div>
-          </article>`;
-      })
-      .join("");
-
-    dom.cartSubtotal.textContent = formatINR(subtotal);
-    dom.cartDiscountRow.hidden = !(promoInfo && discount > 0);
-    if (promoInfo && discount > 0) {
-      dom.appliedPromoTag.textContent = state.appliedPromo;
-      dom.cartDiscount.textContent = `-${formatINR(discount)}`;
-    }
-    dom.cartTotal.textContent = formatINR(total);
-  }
+    
     // Sign-In / Sign-Out
     dom.authForm.addEventListener("submit", (e) => {
       e.preventDefault();
