@@ -728,6 +728,7 @@
     orders: readStorage(STORAGE_KEYS.orders, []),
     activeQuickViewId: null,
     qvQuantity: 1,
+    qvOpenPanels: { size: false, care: false },
     activeOverlay: null, // 'cart' | 'wishlist' | 'quickview' | 'checkout' | null
   };
    
@@ -1311,6 +1312,185 @@
     dom.emptyState.hidden = true;
     dom.productGrid.innerHTML = items.map(renderProductCard).join("");
   }
+    /* Category fallbacks — override per product anytime by adding
+     `dimensions: { label, note, headers, rows, list }` or `care: [...]`
+     to any item inside PRODUCTS. */
+  const SIZE_CARE_DEFAULTS = {
+    Apparel: {
+      dimensions: {
+        label: "Size Guide",
+        note: "Garment measurements taken flat. Relaxed everyday fit.",
+        headers: ["Size", "Chest (cm / in)", "Length (cm / in)"],
+        rows: [
+          ["XS", '96 cm / 38"', '68 cm / 26.8"'],
+          ["S", '102 cm / 40"', '70 cm / 27.5"'],
+          ["M", '108 cm / 42.5"', '72 cm / 28.3"'],
+          ["L", '114 cm / 45"', '74 cm / 29.1"'],
+          ["XL", '120 cm / 47.2"', '76 cm / 29.9"'],
+        ],
+      },
+      care: [
+        "Cold gentle machine wash or hand wash with mild detergent.",
+        "Dry in shade on a flat surface or wooden hanger to keep drape.",
+        "Warm steam or iron inside out; avoid bleach and tumble drying.",
+      ],
+    },
+    Accessories: {
+      dimensions: {
+        label: "Dimensions",
+        note: "Measured externally; slight artisanal variance up to 0.5 cm.",
+        headers: ["Detail", "Measurement"],
+        rows: [
+          ["Everyday Fit", "Compact carry / adjustable comfort fit"],
+          ["Strap / Opening", "Sized for daily commuting & layering"],
+          ["Care Pouch", "Includes unbleached cotton storage bag"],
+        ],
+      },
+      care: [
+        "Wipe clean with a soft, dry cotton cloth after regular use.",
+        "Store away from direct sunlight, perfume sprays, and moisture.",
+        "Keep inside the included cotton pouch when travelling.",
+      ],
+    },
+    Beauty: {
+      dimensions: {
+        label: "Dimensions",
+        note: "Small-batch botanical formulation made in India.",
+        headers: ["Spec", "Detail"],
+        rows: [
+          ["Net Volume", "Standard 30–75 ml apothecary sizing"],
+          ["Shelf Life", "18 months unopened from batch date"],
+          ["After Opening", "Best used within 6–9 months (PAO)"],
+        ],
+      },
+      care: [
+        "Store upright in a cool, dry place below 28 °C away from sunlight.",
+        "Keep cap tightly sealed after each use to preserve actives.",
+        "Patch-test on the inner wrist 24 hours before first full use.",
+      ],
+    },
+    Lifestyle: {
+      dimensions: {
+        label: "Dimensions",
+        note: "Handcrafted home objects—subtle glaze & weave variations are natural.",
+        headers: ["Spec", "Detail"],
+        rows: [
+          ["Footprint", "Sized for standard kitchen & bath shelves"],
+          ["Capacity / Weight", "Carafe 350 ml · Candle 220 g · Towel 70 × 140 cm"],
+          ["Appliances", "Stoneware is dishwasher & microwave safe (avoid shock)"],
+        ],
+      },
+      care: [
+        "Stoneware: hand-wash recommended to preserve matte mineral glaze.",
+        "Candles: trim wick to 5 mm before lighting; burn 2–3 hrs max.",
+        "Linens & towels: gentle cold wash; avoid fabric softeners.",
+      ],
+    },
+  };
+
+  function getProductSizeCare(product) {
+    const fallback = SIZE_CARE_DEFAULTS[product.category] || SIZE_CARE_DEFAULTS.Lifestyle;
+    return {
+      dimensions: {
+        ...fallback.dimensions,
+        ...(product.dimensions || {}),
+      },
+      care: Array.isArray(product.care) && product.care.length > 0 ? product.care : fallback.care,
+    };
+  }
+
+  function renderSizeCareAccordion(product) {
+    const { dimensions, care } = getProductSizeCare(product);
+    const sizeOpen = Boolean(state.qvOpenPanels.size);
+    const careOpen = Boolean(state.qvOpenPanels.care);
+
+    const headers = dimensions.headers || [];
+    const rows = dimensions.rows || [];
+    const tableHtml =
+      headers.length && rows.length
+        ? `<div class="qv-table-wrap">
+            <table class="qv-size-table">
+              <thead>
+                <tr>${headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr>
+              </thead>
+              <tbody>
+                ${rows
+                  .map(
+                    (row) =>
+                      `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join("")}</tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>`
+        : "";
+
+    const notesListHtml = Array.isArray(dimensions.list)
+      ? `<ul class="qv-care-list">${dimensions.list.map((n) => `<li>${escapeHtml(n)}</li>`).join("")}</ul>`
+      : "";
+
+    return `
+      <div class="qv-accordion" id="qvAccordion">
+        <div class="qv-acc-item">
+          <button
+            type="button"
+            class="qv-acc-trigger"
+            id="qvAccTrigger-size"
+            data-qv-acc="size"
+            aria-expanded="${sizeOpen}"
+            aria-controls="qvAccPanel-size"
+          >
+            <span>${escapeHtml(dimensions.label || "Dimensions")}</span>
+            <span class="qv-acc-icon" aria-hidden="true"></span>
+          </button>
+          <div
+            class="qv-acc-panel ${sizeOpen ? "is-open" : ""}"
+            id="qvAccPanel-size"
+            role="region"
+            aria-labelledby="qvAccTrigger-size"
+            aria-hidden="${!sizeOpen}"
+          >
+            <div class="qv-acc-inner">
+              <div class="qv-acc-body">
+                ${dimensions.note ? `<p class="qv-acc-note">${escapeHtml(dimensions.note)}</p>` : ""}
+                ${tableHtml}
+                ${notesListHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="qv-acc-item">
+          <button
+            type="button"
+            class="qv-acc-trigger"
+            id="qvAccTrigger-care"
+            data-qv-acc="care"
+            aria-expanded="${careOpen}"
+            aria-controls="qvAccPanel-care"
+          >
+            <span>Care Instructions</span>
+            <span class="qv-acc-icon" aria-hidden="true"></span>
+          </button>
+          <div
+            class="qv-acc-panel ${careOpen ? "is-open" : ""}"
+            id="qvAccPanel-care"
+            role="region"
+            aria-labelledby="qvAccTrigger-care"
+            aria-hidden="${!careOpen}"
+          >
+            <div class="qv-acc-inner">
+              <div class="qv-acc-body">
+                <ul class="qv-care-list">
+                  ${care.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   function renderQuickView(productId) {
     const product = getProductById(productId);
@@ -1370,10 +1550,17 @@
           ${product.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join("")}
         </ul>
 
-        <div>
-          <p class="qv-label">${escapeHtml(product.variantLabel)}: <strong>${escapeHtml(
+                <div>
+          <div class="qv-label-row">
+            <p class="qv-label">${escapeHtml(product.variantLabel)}: <strong>${escapeHtml(
       selected
     )}</strong></p>
+            ${
+              product.category === "Apparel"
+                ? `<button type="button" class="qv-size-link" data-qv-open-size>View full size chart</button>`
+                : ""
+            }
+          </div>
           <div class="variant-group">
             ${product.variants
               .map((v) => {
@@ -1418,8 +1605,10 @@
                 stroke-linejoin="round"
               />
             </svg>
-          </button>
+                    </button>
         </div>
+
+        ${renderSizeCareAccordion(product)}
       </div>
     `;
   }
@@ -2224,8 +2413,9 @@
         toggleWishlist(productId);
       } else if (action === "add-to-cart") {
         addToCart(productId, state.selectedVariants[productId], 1);
-      } else if (action === "quick-view") {
+            } else if (action === "quick-view") {
         state.qvQuantity = 1;
+        state.qvOpenPanels = { size: false, care: false };
         renderQuickView(productId);
         openOverlay("quickview");
       }
@@ -2270,8 +2460,35 @@
         return;
       }
 
-      if (e.target.closest("#qvWishBtn")) {
+             if (e.target.closest("#qvWishBtn")) {
         toggleWishlist(productId);
+        return;
+      }
+
+      const accTrigger = e.target.closest("[data-qv-acc]");
+      if (accTrigger) {
+        const key = accTrigger.dataset.qvAcc;
+        const isOpen = !state.qvOpenPanels[key];
+        state.qvOpenPanels[key] = isOpen;
+        accTrigger.setAttribute("aria-expanded", String(isOpen));
+        const panel = document.getElementById(`qvAccPanel-${key}`);
+        if (panel) {
+          panel.classList.toggle("is-open", isOpen);
+          panel.setAttribute("aria-hidden", String(!isOpen));
+        }
+        return;
+      }
+
+      if (e.target.closest("[data-qv-open-size]")) {
+        state.qvOpenPanels.size = true;
+        const trigger = document.getElementById("qvAccTrigger-size");
+        const panel = document.getElementById("qvAccPanel-size");
+        if (trigger) trigger.setAttribute("aria-expanded", "true");
+        if (panel) {
+          panel.classList.add("is-open");
+          panel.setAttribute("aria-hidden", "false");
+        }
+        trigger?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
     });
 
