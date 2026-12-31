@@ -58,7 +58,7 @@
             placeholder="Search linen, serum…"
             autocomplete="off"
           />
-          <button
+                    <button
             type="button"
             id="searchClearBtn"
             class="search-clear"
@@ -67,6 +67,19 @@
           >
             <svg viewBox="0 0 16 16" width="13" height="13" fill="none" aria-hidden="true">
               <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            id="voiceSearchBtn"
+            class="voice-search-btn"
+            aria-label="Search by voice"
+            aria-pressed="false"
+            title="Speak to search"
+          >
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.7" />
+              <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
             </svg>
           </button>
         </div>
@@ -133,6 +146,44 @@
           </svg>
           <span class="counter-badge" id="wishlistCount" aria-hidden="true">0</span>
         </button>
+                <!-- Orders Button -->
+        <button
+          type="button"
+          id="ordersOpenBtn"
+          class="icon-btn"
+          aria-label="Open order history"
+          aria-controls="ordersDrawer"
+          aria-expanded="false"
+          title="My Orders"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <rect x="5" y="4" width="14" height="16" rx="2" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8.5 9h7M8.5 13h7M8.5 17h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <!-- Saved Addresses Button -->
+        <button
+          type="button"
+          id="addressesOpenBtn"
+          class="icon-btn"
+          aria-label="Manage saved delivery addresses"
+          aria-controls="addressesModal"
+          aria-expanded="false"
+          title="Saved Addresses"
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <path
+              d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linejoin="round"
+            />
+            <circle cx="12" cy="10.5" r="2.2" stroke="currentColor" stroke-width="1.6" />
+          </svg>
+        </button>
+
+       
         <button
           type="button"
           id="authOpenBtn"
@@ -178,6 +229,7 @@
           </svg>
           <span class="cart-trigger-label">Bag</span>
           <span class="cart-count-pill" id="cartCount" aria-hidden="true">0</span>
+          <span class="low-stock-dot" id="cartStockDot" hidden aria-hidden="true"></span>
         </button>
       </div>
     </div>
@@ -570,6 +622,14 @@
           <form class="checkout-form" id="checkoutForm" novalidate>
             <fieldset class="form-section">
               <legend>Delivery Details</legend>
+                          <fieldset class="form-section">
+              <legend>Delivery Details</legend>
+              <div class="saved-addr-bar" id="savedAddressWrap">
+                <select id="savedAddressSelect" class="control-select saved-addr-select" aria-label="Fill from saved delivery address">
+                  <option value="">Choose a saved address…</option>
+                </select>
+                <button type="button" class="link-btn" id="manageAddressesBtn">Manage Addresses</button>
+              </div>
               <div class="form-row">
                 <div class="field">
                   <label for="coName">Full Name *</label>
@@ -868,7 +928,104 @@
       </div>
     </div>
   </div>
+    <!-- Order History Drawer -->
+  <aside
+    class="drawer"
+    id="ordersDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ordersDrawerTitle"
+    hidden
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="ordersDrawerTitle">My Orders</h2>
+        <p class="drawer-subtitle" id="ordersSubtitle">0 orders</p>
+      </div>
+      <button type="button" class="icon-btn" id="ordersCloseBtn" aria-label="Close order history">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="ordersListContainer"></div>
+  </aside>
 
+  <!-- Saved Addresses Modal -->
+  <div
+    class="modal"
+    id="addressesModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="addressesTitle"
+    hidden
+  >
+    <div class="modal-card modal-addresses">
+      <button type="button" class="icon-btn modal-close" id="addressesCloseBtn" aria-label="Close saved addresses">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <div class="modal-head">
+        <p class="section-eyebrow">Delivery</p>
+        <h2 id="addressesTitle">Saved Addresses</h2>
+      </div>
+
+      <div id="savedAddressesList" class="address-list"></div>
+
+      <form id="addressForm" class="address-form" novalidate>
+        <h3 id="addressFormHeading">Add New Address</h3>
+        <input type="hidden" id="addrEditId" value="" />
+        <div class="form-row two-col">
+          <div class="field">
+            <label for="addrName">Full Name *</label>
+            <input type="text" id="addrName" name="fullName" placeholder="Aanya Sharma" required />
+            <span class="field-error" id="errAddrName"></span>
+          </div>
+          <div class="field">
+            <label for="addrPhone">Mobile Number *</label>
+            <input type="tel" id="addrPhone" name="phone" placeholder="9876543210" maxlength="10" required />
+            <span class="field-error" id="errAddrPhone"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="addrStreet">Street / House Address *</label>
+            <input type="text" id="addrStreet" name="address" placeholder="42 Indiranagar 12th Main, Apt 3B" required />
+            <span class="field-error" id="errAddrStreet"></span>
+          </div>
+        </div>
+        <div class="form-row three-col">
+          <div class="field">
+            <label for="addrCity">City *</label>
+            <input type="text" id="addrCity" name="city" placeholder="Bengaluru" required />
+            <span class="field-error" id="errAddrCity"></span>
+          </div>
+          <div class="field">
+            <label for="addrState">State *</label>
+            <input type="text" id="addrState" name="state" placeholder="Karnataka" required />
+            <span class="field-error" id="errAddrState"></span>
+          </div>
+          <div class="field">
+            <label for="addrPin">PIN Code *</label>
+            <input type="text" id="addrPin" name="pinCode" placeholder="560038" maxlength="6" required />
+            <span class="field-error" id="errAddrPin"></span>
+          </div>
+        </div>
+        <label class="addr-default-check">
+          <input type="checkbox" id="addrSetDefault" />
+          <span>Set as default delivery address</span>
+        </label>
+        <div class="address-form-actions">
+          <button type="submit" class="btn btn-primary" id="addressSaveBtn">Save Address</button>
+          <button type="button" class="btn btn-outline" id="addressCancelEditBtn" hidden>Cancel Edit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
   <!-- Toast Container -->
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
 

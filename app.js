@@ -18,8 +18,10 @@
     promo: "kora_promo_v1",
     theme: "kora_theme_v1",
     user: "kora_user_v1",
+    addresses: "kora_addresses_v1", 
+    orders: "kora_orders_v1",
   };
-
+  const LOW_STOCK_THRESHOLD = 3; 
   const CATEGORIES = ["All", "Apparel", "Accessories", "Beauty", "Lifestyle"];
   const FREE_SHIPPING_THRESHOLD = 999;
   const STANDARD_SHIPPING_FEE = 99;
@@ -722,6 +724,8 @@
     appliedPromo: readStorage(STORAGE_KEYS.promo, ""),
     theme: readStorage(STORAGE_KEYS.theme, "light"),
     user: readStorage(STORAGE_KEYS.user, null),
+    addresses: readStorage(STORAGE_KEYS.addresses, []),
+    orders: readStorage(STORAGE_KEYS.orders, []),
     activeQuickViewId: null,
     qvQuantity: 1,
     activeOverlay: null, // 'cart' | 'wishlist' | 'quickview' | 'checkout' | null
@@ -819,6 +823,30 @@
     authAccountView: document.getElementById("authAccountView"),
     authAccountEmail: document.getElementById("authAccountEmail"),
     signOutBtn: document.getElementById("signOutBtn"),
+
+     voiceSearchBtn: document.getElementById("voiceSearchBtn"),
+    cartStockDot: document.getElementById("cartStockDot"),
+
+    ordersOpenBtn: document.getElementById("ordersOpenBtn"),
+    ordersDrawer: document.getElementById("ordersDrawer"),
+    ordersCloseBtn: document.getElementById("ordersCloseBtn"),
+    ordersSubtitle: document.getElementById("ordersSubtitle"),
+    ordersListContainer: document.getElementById("ordersListContainer"),
+
+    addressesOpenBtn: document.getElementById("addressesOpenBtn"),
+    addressesModal: document.getElementById("addressesModal"),
+    addressesCloseBtn: document.getElementById("addressesCloseBtn"),
+    savedAddressesList: document.getElementById("savedAddressesList"),
+    addressForm: document.getElementById("addressForm"),
+    addressFormHeading: document.getElementById("addressFormHeading"),
+    addrEditId: document.getElementById("addrEditId"),
+    addrSetDefault: document.getElementById("addrSetDefault"),
+    addressSaveBtn: document.getElementById("addressSaveBtn"),
+    addressCancelEditBtn: document.getElementById("addressCancelEditBtn"),
+
+    savedAddressWrap: document.getElementById("savedAddressWrap"),
+    savedAddressSelect: document.getElementById("savedAddressSelect"),
+    manageAddressesBtn: document.getElementById("manageAddressesBtn"),
 
     toastRegion: document.getElementById("toastRegion"),
   };
@@ -966,10 +994,14 @@
     dom.quickViewModal.hidden = true;
     dom.checkoutModal.hidden = true;
     dom.authModal.hidden = true;
+    dom.ordersDrawer.hidden = true;
+    dom.addressesModal.hidden = true;
     dom.backdrop.hidden = true;
     document.body.classList.remove("no-scroll");
     dom.cartOpenBtn.setAttribute("aria-expanded", "false");
     dom.wishlistOpenBtn.setAttribute("aria-expanded", "false");
+    dom.ordersOpenBtn.setAttribute("aria-expanded", "false");
+    dom.addressesOpenBtn.setAttribute("aria-expanded", "false");
     dom.authOpenBtn.setAttribute("aria-expanded", "false");
     state.activeOverlay = null;
   }
@@ -999,6 +1031,7 @@
     } else if (name === "checkout") {
       dom.checkoutFormView.hidden = false;
       dom.checkoutConfirmView.hidden = true;
+      renderCheckoutAddressSelect(); 
       renderCheckoutSummary();
       dom.checkoutModal.hidden = false;
       dom.checkoutCloseBtn.focus();
@@ -1016,6 +1049,16 @@
       } else {
         dom.authForm.email.focus();
       }
+     } else if (name === "orders") {
+      renderOrders();
+      dom.ordersDrawer.hidden = false;
+      dom.ordersOpenBtn.setAttribute("aria-expanded", "true");
+      dom.ordersCloseBtn.focus();
+    } else if (name === "addresses") {
+      renderAddresses();
+      dom.addressesModal.hidden = false;
+      dom.addressesOpenBtn.setAttribute("aria-expanded", "true");
+      dom.addressesCloseBtn.focus();
     }
   }
   
@@ -1043,6 +1086,11 @@
   function renderHeaderState() {
     const { totalCount } = getCartTotals();
     dom.cartCount.textContent = String(totalCount);
+        const hasLowStock = state.cart.some((item) => {
+      const p = getProductById(item.productId);
+      return p && p.stock <= LOW_STOCK_THRESHOLD;
+    });
+    if (dom.cartStockDot) dom.cartStockDot.hidden = !hasLowStock;
     dom.cartOpenBtn.setAttribute(
       "aria-label",
       `Open shopping bag (${totalCount} ${totalCount === 1 ? "item" : "items"})`
@@ -1209,7 +1257,11 @@
                 : ""
             }
           </div>
-
+                     ${
+            product.stock <= LOW_STOCK_THRESHOLD
+              ? `<p class="low-stock-note">Only ${product.stock} left in stock</p>`
+              : ""
+          }
           ${variantsHtml}
 
           <div class="card-actions">
@@ -1420,6 +1472,11 @@
                   <p class="cart-item-variant">${escapeHtml(product.variantLabel)}: ${escapeHtml(
           item.variant
         )} · ${formatINR(product.price)}</p>
+                          ${
+                    product.stock <= LOW_STOCK_THRESHOLD
+                      ? `<p class="cart-stock-warning">Only ${product.stock} left in stock</p>`
+                      : ""
+                  }
                 </div>
                 <button
                   type="button"
@@ -1585,18 +1642,32 @@
     writeStorage(STORAGE_KEYS.wishlist, state.wishlist);
   }
 
-  function addToCart(productId, variant, qty = 1) {
+    function getProductQtyInCart(productId, excludeKey = "") {
+    return state.cart.reduce(
+      (sum, item) => (item.productId === productId && item.key !== excludeKey ? sum + item.qty : sum),
+      0
+    );
+  }
+
+  function addToCart(productId, variant, qty = 1, { silent = false } = {}) {
     const product = getProductById(productId);
-    if (!product) return;
+    if (!product) return false;
 
     const chosenVariant = variant || state.selectedVariants[productId] || product.defaultVariant;
     const key = `${productId}__${chosenVariant}`;
     const existing = state.cart.find((item) => item.key === key);
+    const totalInCart = getProductQtyInCart(productId);
 
+    if (totalInCart >= product.stock) {
+      if (!silent) showToast(`Only ${product.stock} in stock for ${product.name}`, "error");
+      return false;
+    }
+
+    const allowedAdd = Math.min(qty, product.stock - totalInCart);
     if (existing) {
-      existing.qty = Math.min(20, existing.qty + qty);
+      existing.qty += allowedAdd;
     } else {
-      state.cart.push({ key, productId, variant: chosenVariant, qty });
+      state.cart.push({ key, productId, variant: chosenVariant, qty: allowedAdd });
     }
 
     saveCart();
@@ -1604,26 +1675,42 @@
     if (state.activeOverlay === "cart") {
       renderCart();
     }
-    showToast(`Added to bag — ${product.name} (${chosenVariant})`);
+    if (!silent) {
+      showToast(
+        allowedAdd < qty
+          ? `Added ${allowedAdd} (only ${product.stock} in stock)`
+          : `Added to bag — ${product.name} (${chosenVariant})`
+      );
+    }
+    return true;
   }
 
   function updateCartQty(key, delta) {
     const idx = state.cart.findIndex((item) => item.key === key);
     if (idx === -1) return;
 
-    const nextQty = state.cart[idx].qty + delta;
+    const item = state.cart[idx];
+    const product = getProductById(item.productId);
+    const nextQty = item.qty + delta;
+
+    if (delta > 0 && product) {
+      const otherQty = getProductQtyInCart(item.productId, key);
+      if (otherQty + nextQty > product.stock) {
+        showToast(`Only ${product.stock} left in stock for ${product.name}`, "error");
+        return;
+      }
+    }
+
     if (nextQty <= 0) {
-      const removed = getProductById(state.cart[idx].productId);
       state.cart.splice(idx, 1);
-      showToast(removed ? `Removed ${removed.name}` : "Item removed");
+      showToast(product ? `Removed ${product.name}` : "Item removed");
     } else {
-      state.cart[idx].qty = Math.min(20, nextQty);
+      item.qty = nextQty;
     }
     saveCart();
     renderHeaderState();
     renderCart();
   }
-
   function removeCartItem(key) {
     const item = state.cart.find((entry) => entry.key === key);
     if (!item) return;
@@ -1675,7 +1762,225 @@
     renderCategoryControls();
     renderProductGrid();
   }
+  function saveAddresses() {
+    writeStorage(STORAGE_KEYS.addresses, state.addresses);
+  }
 
+  function saveOrders() {
+    writeStorage(STORAGE_KEYS.orders, state.orders);
+  }
+
+  function resetAddressForm() {
+    dom.addressForm.reset();
+    dom.addrEditId.value = "";
+    dom.addressFormHeading.textContent = "Add New Address";
+    dom.addressSaveBtn.textContent = "Save Address";
+    dom.addressCancelEditBtn.hidden = true;
+    dom.addressForm.querySelectorAll(".invalid").forEach((el) => el.classList.remove("invalid"));
+    dom.addressForm.querySelectorAll(".field-error").forEach((el) => (el.textContent = ""));
+  }
+
+  function validateAddressForm(form) {
+    const fields = [
+      { el: form.fullName, err: document.getElementById("errAddrName"), check: (v) => v.trim().length >= 2 || "Enter full name." },
+      { el: form.phone, err: document.getElementById("errAddrPhone"), check: (v) => /^[6-9]\d{9}$/.test(v.trim()) || "Enter a valid 10-digit mobile number." },
+      { el: form.address, err: document.getElementById("errAddrStreet"), check: (v) => v.trim().length >= 6 || "Enter complete street address." },
+      { el: form.city, err: document.getElementById("errAddrCity"), check: (v) => v.trim().length >= 2 || "Enter city." },
+      { el: form.state, err: document.getElementById("errAddrState"), check: (v) => v.trim().length >= 2 || "Enter state." },
+      { el: form.pinCode, err: document.getElementById("errAddrPin"), check: (v) => /^\d{6}$/.test(v.trim()) || "Enter a valid 6-digit PIN code." },
+    ];
+    let valid = true;
+    let firstInvalid = null;
+    fields.forEach(({ el, err, check }) => {
+      const res = check(el.value);
+      if (res !== true) {
+        valid = false;
+        el.classList.add("invalid");
+        err.textContent = res;
+        if (!firstInvalid) firstInvalid = el;
+      } else {
+        el.classList.remove("invalid");
+        err.textContent = "";
+      }
+    });
+    if (firstInvalid) firstInvalid.focus();
+    return valid;
+  }
+
+  function renderAddresses() {
+    if (state.addresses.length === 0) {
+      dom.savedAddressesList.innerHTML = `<p class="order-address">No saved addresses yet. Add one below for faster checkout.</p>`;
+      return;
+    }
+
+    dom.savedAddressesList.innerHTML = state.addresses
+      .map(
+        (addr) => `
+        <article class="address-card ${addr.isDefault ? "is-default" : ""}">
+          <div>
+            <h4>
+              <span>${escapeHtml(addr.fullName)}</span>
+              ${addr.isDefault ? `<span class="promo-pill">Default</span>` : ""}
+            </h4>
+            <p>${escapeHtml(addr.address)}, ${escapeHtml(addr.city)}, ${escapeHtml(addr.state)} – ${escapeHtml(addr.pinCode)}</p>
+            <p>Mobile: ${escapeHtml(addr.phone)}</p>
+          </div>
+          <div class="address-card-actions">
+            ${!addr.isDefault ? `<button type="button" class="link-btn" data-addr-action="default" data-addr-id="${addr.id}">Set Default</button>` : ""}
+            <button type="button" class="link-btn" data-addr-action="edit" data-addr-id="${addr.id}">Edit</button>
+            <button type="button" class="link-btn" data-addr-action="delete" data-addr-id="${addr.id}">Delete</button>
+          </div>
+        </article>`
+      )
+      .join("");
+  }
+
+  function fillCheckoutFromAddress(addr) {
+    if (!addr) return;
+    const f = dom.checkoutForm;
+    f.fullName.value = addr.fullName;
+    f.phone.value = addr.phone;
+    f.address.value = addr.address;
+    f.city.value = addr.city;
+    f.state.value = addr.state;
+    f.pinCode.value = addr.pinCode;
+    f.querySelectorAll(".invalid").forEach((el) => el.classList.remove("invalid"));
+    f.querySelectorAll(".field-error").forEach((el) => (el.textContent = ""));
+  }
+
+  function renderCheckoutAddressSelect() {
+    if (!dom.savedAddressSelect) return;
+    const options = state.addresses
+      .map(
+        (a) =>
+          `<option value="${a.id}">${escapeHtml(a.fullName)} — ${escapeHtml(a.city)} (${escapeHtml(a.pinCode)})${a.isDefault ? " · Default" : ""}</option>`
+      )
+      .join("");
+    dom.savedAddressSelect.innerHTML = `<option value="">${
+      state.addresses.length ? "Choose a saved address…" : "No saved addresses yet"
+    }</option>${options}`;
+    dom.savedAddressSelect.disabled = state.addresses.length === 0;
+  }
+
+  function renderOrders() {
+    const count = state.orders.length;
+    dom.ordersSubtitle.textContent = `${count} ${count === 1 ? "order" : "orders"}`;
+
+    if (count === 0) {
+      dom.ordersListContainer.innerHTML = `
+        <div class="drawer-empty">
+          <h3>No orders yet</h3>
+          <p>Completed orders will appear here so you can review details or reorder anytime.</p>
+          <button type="button" class="btn btn-primary" id="ordersEmptyShopBtn">Explore Collection</button>
+        </div>`;
+      return;
+    }
+
+    dom.ordersListContainer.innerHTML = state.orders
+      .map((order) => {
+        const dt = new Date(order.createdAt).toLocaleString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+        const itemsHtml = order.items
+          .map(
+            (i) =>
+              `<li>${escapeHtml(i.name)} (${escapeHtml(i.variant)}) × ${i.qty} — ${formatINR(i.unitPrice * i.qty)}</li>`
+          )
+          .join("");
+        return `
+          <article class="order-card">
+            <div class="order-card-head">
+              <div>
+                <p class="order-id">${escapeHtml(order.id)}</p>
+                <p class="order-date">${escapeHtml(dt)}</p>
+              </div>
+              <span class="order-status">${escapeHtml(order.status)}</span>
+            </div>
+            <ul class="order-items-list">${itemsHtml}</ul>
+            <p class="order-address">${escapeHtml(order.address)}</p>
+            ${
+              order.discount > 0
+                ? `<p class="order-date">Discount (${escapeHtml(order.promoCode)}): -${formatINR(order.discount)}</p>`
+                : ""
+            }
+            <div class="order-card-foot">
+              <span class="order-total">Total: ${formatINR(order.total)}</span>
+              <button type="button" class="btn btn-primary order-reorder-btn" data-reorder-id="${escapeHtml(order.id)}">
+                Reorder
+              </button>
+            </div>
+          </article>`;
+      })
+      .join("");
+  }
+
+  function initVoiceSearch() {
+    if (!dom.voiceSearchBtn) return;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const defaultPlaceholder = dom.navSearchInput.placeholder;
+    let recognition = null;
+    let isListening = false;
+
+    function setListeningUI(active) {
+      isListening = active;
+      dom.voiceSearchBtn.classList.toggle("is-listening", active);
+      dom.voiceSearchBtn.setAttribute("aria-pressed", String(active));
+      dom.voiceSearchBtn.setAttribute("aria-label", active ? "Stop voice search" : "Search by voice");
+      dom.navSearchInput.placeholder = active ? "Listening…" : defaultPlaceholder;
+    }
+
+    dom.voiceSearchBtn.addEventListener("click", () => {
+      if (!SpeechRec) {
+        showToast("Voice search isn't supported in this browser.", "error");
+        return;
+      }
+
+      if (isListening && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = "en-IN";
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => setListeningUI(true);
+      recognition.onend = () => setListeningUI(false);
+
+      recognition.onresult = (event) => {
+        const transcript = Array.from(event.results)
+          .map((res) => res[0].transcript)
+          .join(" ")
+          .trim();
+        dom.navSearchInput.value = transcript;
+        state.search = transcript;
+        renderProductGrid();
+      };
+
+      recognition.onerror = (event) => {
+        setListeningUI(false);
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          showToast("Microphone permission denied.", "error");
+        } else if (event.error === "no-speech") {
+          showToast("No speech detected. Try again.", "error");
+        } else {
+          showToast("Voice search stopped. Try again.", "error");
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch {
+        setListeningUI(false);
+        showToast("Could not start microphone.", "error");
+      }
+    });
+  }
   /* ========================================================================
      10. Checkout Form Validation
      ======================================================================== */
@@ -1940,10 +2245,16 @@
         return;
       }
 
-      const qtyBtn = e.target.closest("[data-qv-qty]");
+           const qtyBtn = e.target.closest("[data-qv-qty]");
       if (qtyBtn) {
         const delta = Number(qtyBtn.dataset.qvQty);
-        state.qvQuantity = Math.max(1, Math.min(10, state.qvQuantity + delta));
+        const maxQty = Math.max(1, product.stock);
+        const desired = state.qvQuantity + delta;
+        if (delta > 0 && desired > maxQty) {
+          showToast(`Only ${product.stock} left in stock`, "error");
+          return;
+        }
+        state.qvQuantity = Math.max(1, Math.min(maxQty, desired));
         const qtyEl = document.getElementById("qvQtyVal");
         const addBtn = document.getElementById("qvAddBtn");
         if (qtyEl) qtyEl.textContent = String(state.qvQuantity);
@@ -1974,6 +2285,134 @@
     dom.checkoutCloseBtn.addEventListener("click", closeAllOverlays);
     dom.authOpenBtn.addEventListener("click", () => openOverlay("auth"));
     dom.authCloseBtn.addEventListener("click", closeAllOverlays);
+        dom.ordersOpenBtn.addEventListener("click", () => openOverlay("orders"));
+    dom.ordersCloseBtn.addEventListener("click", closeAllOverlays);
+    dom.addressesOpenBtn.addEventListener("click", () => openOverlay("addresses"));
+    dom.addressesCloseBtn.addEventListener("click", closeAllOverlays);
+    dom.manageAddressesBtn.addEventListener("click", () => openOverlay("addresses"));
+
+    // Checkout saved-address auto-fill selector
+    dom.savedAddressSelect.addEventListener("change", (e) => {
+      const addr = state.addresses.find((a) => a.id === e.target.value);
+      if (addr) {
+        fillCheckoutFromAddress(addr);
+        showToast(`Filled address for ${addr.fullName}`);
+      }
+    });
+
+    // Saved Addresses CRUD
+    dom.addressForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!validateAddressForm(dom.addressForm)) return;
+
+      const editId = dom.addrEditId.value;
+      const shouldBeDefault = dom.addrSetDefault.checked || state.addresses.length === 0;
+
+      if (shouldBeDefault) {
+        state.addresses.forEach((a) => (a.isDefault = false));
+      }
+
+      const payload = {
+        fullName: dom.addressForm.fullName.value.trim(),
+        phone: dom.addressForm.phone.value.trim(),
+        address: dom.addressForm.address.value.trim(),
+        city: dom.addressForm.city.value.trim(),
+        state: dom.addressForm.state.value.trim(),
+        pinCode: dom.addressForm.pinCode.value.trim(),
+        isDefault: shouldBeDefault,
+      };
+
+      if (editId) {
+        const idx = state.addresses.findIndex((a) => a.id === editId);
+        if (idx !== -1) {
+          state.addresses[idx] = { ...state.addresses[idx], ...payload };
+        }
+        showToast("Address updated");
+      } else {
+        state.addresses.push({ id: `addr_${Date.now()}`, ...payload });
+        showToast("Address saved");
+      }
+
+      if (!state.addresses.some((a) => a.isDefault) && state.addresses.length > 0) {
+        state.addresses[0].isDefault = true;
+      }
+
+      saveAddresses();
+      resetAddressForm();
+      renderAddresses();
+      renderCheckoutAddressSelect();
+    });
+
+    dom.addressCancelEditBtn.addEventListener("click", resetAddressForm);
+
+    dom.savedAddressesList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-addr-action]");
+      if (!btn) return;
+      const id = btn.dataset.addrId;
+      const action = btn.dataset.addrAction;
+      const addr = state.addresses.find((a) => a.id === id);
+      if (!addr) return;
+
+      if (action === "default") {
+        state.addresses.forEach((a) => (a.isDefault = a.id === id));
+        saveAddresses();
+        renderAddresses();
+        renderCheckoutAddressSelect();
+        showToast("Default address updated");
+      } else if (action === "edit") {
+        dom.addrEditId.value = addr.id;
+        dom.addressForm.fullName.value = addr.fullName;
+        dom.addressForm.phone.value = addr.phone;
+        dom.addressForm.address.value = addr.address;
+        dom.addressForm.city.value = addr.city;
+        dom.addressForm.state.value = addr.state;
+        dom.addressForm.pinCode.value = addr.pinCode;
+        dom.addrSetDefault.checked = addr.isDefault;
+        dom.addressFormHeading.textContent = "Edit Address";
+        dom.addressSaveBtn.textContent = "Update Address";
+        dom.addressCancelEditBtn.hidden = false;
+        dom.addressForm.fullName.focus();
+      } else if (action === "delete") {
+        state.addresses = state.addresses.filter((a) => a.id !== id);
+        if (!state.addresses.some((a) => a.isDefault) && state.addresses.length > 0) {
+          state.addresses[0].isDefault = true;
+        }
+        saveAddresses();
+        if (dom.addrEditId.value === id) resetAddressForm();
+        renderAddresses();
+        renderCheckoutAddressSelect();
+        showToast("Address deleted");
+      }
+    });
+
+    // Order History actions (Empty CTA + Reorder)
+    dom.ordersListContainer.addEventListener("click", (e) => {
+      if (e.target.closest("#ordersEmptyShopBtn")) {
+        closeAllOverlays();
+        dom.catalogSection.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      const reorderBtn = e.target.closest("[data-reorder-id]");
+      if (!reorderBtn) return;
+      const order = state.orders.find((o) => o.id === reorderBtn.dataset.reorderId);
+      if (!order) return;
+
+      let addedCount = 0;
+      order.items.forEach((item) => {
+        if (addToCart(item.productId, item.variant, item.qty, { silent: true })) {
+          addedCount += 1;
+        }
+      });
+
+      openOverlay("cart");
+      showToast(
+        addedCount > 0
+          ? `Added items from ${order.id} to your bag`
+          : "Items from this order are currently at max stock",
+        addedCount > 0 ? "default" : "error"
+      );
+    });
     dom.backdrop.addEventListener("click", closeAllOverlays);
     
     
@@ -2090,7 +2529,7 @@
       e.preventDefault();
       if (!validateCheckoutForm(dom.checkoutForm)) return;
 
-      const { total } = getCartTotals();
+       const { subtotal, discount, shipping, total } = getCartTotals();
       const orderId = generateOrderId();
       const paymentMethod = dom.checkoutForm.paymentMethod.value;
       const email = dom.checkoutForm.email.value.trim();
@@ -2107,7 +2546,29 @@
       dom.confirmPayment.textContent =
         paymentMethod === "COD" ? "Cash on Delivery" : `${paymentMethod} (Simulated)`;
       dom.confirmAddress.textContent = `Shipping to: ${name}, ${address}, ${city}, ${stateVal} – ${pin}`;
-
+            // Save completed order to localStorage order history before clearing cart
+      state.orders.unshift({
+        id: orderId,
+        createdAt: new Date().toISOString(),
+        items: state.cart.map((item) => {
+          const p = getProductById(item.productId);
+          return {
+            productId: item.productId,
+            name: p ? p.name : item.productId,
+            variant: item.variant,
+            qty: item.qty,
+            unitPrice: p ? p.price : 0,
+          };
+        }),
+        address: `${name}, ${address}, ${city}, ${stateVal} – ${pin}`,
+        subtotal,
+        discount,
+        promoCode: discount > 0 ? state.appliedPromo : "",
+        shipping,
+        total,
+        status: "Confirmed",
+      });
+      saveOrders();
       // Clear cart & promo code after simulated order confirmation
       state.cart = [];
       state.appliedPromo = "";
@@ -2269,6 +2730,7 @@
     renderHeaderState();
     renderProductGrid();
     bindEvents();
+    initVoiceSearch(); 
   }
 
   init();

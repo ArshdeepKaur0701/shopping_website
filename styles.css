@@ -301,7 +301,7 @@ a {
 .search-input {
   width: 100%;
   height: 38px;
-  padding: 0 32px 0 36px;
+  padding: 0 60px 0 36px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -328,7 +328,7 @@ a {
 
 .search-clear {
   position: absolute;
-  right: 8px;
+  right: 34px;
   width: 22px;
   height: 22px;
   border: none;
@@ -2381,6 +2381,232 @@ a {
 
 .sale-actions {
   margin-top: 20px;
+}
+/* Voice Search */
+.voice-search-btn {
+  position: absolute;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  transition: color var(--t-fast), background-color var(--t-fast);
+}
+
+.voice-search-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--ink);
+}
+
+.voice-search-btn.is-listening {
+  color: #fff;
+  background: var(--danger);
+  animation: voicePulse 1.15s ease-in-out infinite;
+}
+
+@keyframes voicePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(166, 58, 51, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(166, 58, 51, 0); }
+}
+
+/* Low-Stock Indicators */
+.cart-trigger {
+  position: relative;
+}
+
+.low-stock-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c93b34;
+  border: 2px solid var(--bg);
+}
+
+.low-stock-note,
+.cart-stock-warning {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--danger);
+}
+
+.cart-stock-warning {
+  margin-top: 2px;
+}
+
+/* Saved Addresses Modal & Checkout Selector */
+.modal-addresses {
+  max-width: 640px;
+  padding: 28px 30px;
+}
+
+.saved-addr-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.saved-addr-select {
+  flex: 1;
+  min-width: 200px;
+}
+
+.address-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.address-card {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.address-card.is-default {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.address-card h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.address-card p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+.address-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.address-form {
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.address-form h3 {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.addr-default-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+  margin: 4px 0 14px;
+  cursor: pointer;
+}
+
+.address-form-actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* Order History Cards */
+.order-card {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.order-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.order-id {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.order-date {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.order-status {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--sage-soft);
+  color: var(--sage);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.order-items-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.order-address {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+.order-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.order-total {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.order-reorder-btn {
+  padding: 6px 14px;
+  font-size: 12.5px;
 }
 /* ==========================================================================
    Toast Notifications
