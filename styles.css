@@ -329,6 +329,7 @@ a {
 .search-clear {
   position: absolute;
   right: 34px;
+  z-index: 2;
   width: 22px;
   height: 22px;
   border: none;
@@ -2017,283 +2018,7 @@ a {
   color: var(--ink-secondary);
 }
 
-.site-footer {
-  padding: 40px 0 48px;
-}
 
-/* ==========================================================================
-   Slide-Over Cart Drawer
-   ========================================================================== */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  background: var(--overlay);
-  backdrop-filter: blur(3px);
-  animation: fadeIn 200ms var(--ease);
-}
-
-.drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 100;
-  width: min(440px, 100vw);
-  background: var(--surface-elevated);
-  border-left: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
-  display: flex;
-  flex-direction: column;
-  animation: slideInRight 260ms var(--ease);
-}
-
-.drawer-header {
-  padding: 20px 22px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.drawer-header h2 {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 500;
-}
-
-.drawer-subtitle {
-  margin: 2px 0 0;
-  font-size: 12.5px;
-  color: var(--ink-muted);
-}
-
-.drawer-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 18px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.drawer-empty {
-  margin: auto 0;
-  text-align: center;
-  padding: 40px 12px;
-}
-
-.cart-item {
-  display: grid;
-  grid-template-columns: 74px 1fr;
-  gap: 14px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-}
-
-.cart-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.cart-thumb {
-  width: 74px;
-  height: 84px;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-}
-
-.cart-thumb img,
-.cart-thumb svg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.cart-item-info {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.cart-item-top,
-.cart-item-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-}
-
-.cart-item-title {
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 15.5px;
-  font-weight: 500;
-}
-
-.cart-item-variant {
-  margin: 0;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.item-remove-btn {
-  width: 24px;
-  height: 24px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--ink-muted);
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.item-remove-btn:hover {
-  background: var(--danger-soft);
-  color: var(--danger);
-}
-
-.qty-control {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-pill);
-  height: 30px;
-  background: var(--surface);
-}
-
-.qty-btn {
-  width: 28px;
-  height: 100%;
-  border: none;
-  background: transparent;
-  color: var(--ink);
-  font-size: 15px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-}
-
-.qty-btn:hover {
-  background: var(--bg-subtle);
-}
-
-.qty-val {
-  min-width: 24px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.cart-line-price {
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.drawer-footer {
-  padding: 16px 22px 22px;
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.promo-form {
-  display: flex;
-  gap: 8px;
-}
-
-.promo-input {
-  flex: 1;
-  height: 38px;
-  padding: 0 13px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--bg);
-  font-size: 13px;
-  text-transform: uppercase;
-}
-
-.promo-input::placeholder {
-  text-transform: none;
-  color: var(--ink-muted);
-}
-
-.promo-apply-btn {
-  height: 38px;
-  padding: 0 16px;
-}
-
-.promo-feedback {
-  margin: 7px 2px 0;
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.promo-feedback.success { color: var(--sage); }
-.promo-feedback.error { color: var(--danger); }
-
-.totals-list {
-  margin: 14px 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.totals-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 13.5px;
-  color: var(--ink-secondary);
-}
-
-.totals-row dt,
-.totals-row dd {
-  margin: 0;
-}
-
-.totals-row dd {
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.totals-discount { color: var(--sage); }
-
-.promo-pill {
-  padding: 1px 7px;
-  border-radius: var(--radius-pill);
-  background: var(--sage-soft);
-  color: var(--sage);
-  font-size: 10.5px;
-  font-weight: 700;
-  margin-left: 4px;
-}
-
-.totals-grand {
-  margin-top: 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideInRight {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
 /* Seasonal Sale Popup (sits above .modal at 110, below .toast-region at 150) */
 .sale-backdrop {
   position: fixed;
@@ -2386,12 +2111,13 @@ a {
 .voice-search-btn {
   position: absolute;
   right: 6px;
+  z-index: 2;
   width: 26px;
   height: 26px;
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--ink-muted);
+  color: var(--ink-secondary);
   display: grid;
   place-items: center;
   padding: 0;
@@ -2830,42 +2556,9 @@ a {
   .modal {
     padding: 10px;
   }
-
   .modal-checkout {
-  max-width: 920px;
-  padding: 28px 30px;
-}
-
-.modal-auth {
-  max-width: 440px;
-  padding: 28px 30px;
-}
-
-.auth-note {
-  margin: 14px 0 0;
-  font-size: 12.5px;
-  color: var(--ink-muted);
-  text-align: center;
-}
-
-.auth-account {
-  text-align: center;
-  padding: 12px 0 4px;
-}
-
-.auth-account h2 {
-  margin: 0 0 6px;
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: 500;
-}
-
-.auth-account .auth-note {
-  margin: 0 0 22px;
-  font-size: 14px;
-}
-
-.modal-close {
+    padding: 20px 18px;
+  }
 
   .form-row.two-col,
   .form-row.three-col,
@@ -2876,5 +2569,4 @@ a {
   .hero-highlights {
     gap: 24px;
   }
-}
 }
